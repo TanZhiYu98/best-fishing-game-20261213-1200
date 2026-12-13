@@ -53,7 +53,8 @@ export function drawCastPanel(c,s,hits) {
     button(c,hits,'chart','Chart  M',26,565,198)
     button(c,hits,'journal','Journal  J',26,630,198)
   } else if (s.mode!=='escaped') {
-    label(c,casting?'Aim for the peak':'Wait for a dunk',125,586,22,k.ivory,'center',500,'ui',202)
+    const tip=casting?'Aim for the peak':s.mode==='biteWindow'?'Click or Space':'Wait for a dunk'
+    label(c,tip,125,586,22,k.ivory,'center',500,'ui',202)
     button(c,hits,'cancel','Cancel cast',26,630,198)
   }
 }

@@ -5,6 +5,7 @@ import { createSeason } from '../game/src/sim/seasonState.js'
 import { settleCatch } from '../game/src/sim/creelLedger.js'
 import { stepSession } from '../game/src/sim/anglerSession.js'
 import { reader } from './helpers/policies.mjs'
+import { describeState } from '../game/src/debug/describeState.js'
 
 function tick(s, action, held=false) {
   stepSession(s,STEP,{presses:action?[action]:[],chargeHeld:held,reelHeld:s.fight && reader.reel(s.fight)})
@@ -86,7 +87,7 @@ test('seeded_replay_equal', () => {
       const t=i%400
       tick(s,i<2?'confirm':t===3?'strike':t===380?'cancel':null,t>=3 && t<32)
     }
-    return JSON.stringify(s)
+    return JSON.stringify(describeState(s))
   }
   assert.equal(replay(7),replay(7))
   assert.notEqual(replay(7),replay(8))

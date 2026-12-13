@@ -55,7 +55,7 @@ function profile(c,id,shade,pose) {
   c.lineJoin='round'
   if (id==='eel') return eel(c,shade)
   const finColor=shade?edge:id==='darter'||deep?'#557685':id==='trout'?'#c0874c':'#dc7630'
-  const h=sp.ratio*3
+  const h=sp.ratio*300
   const tailTip=deep?-62:-Math.min(46,20+h*.26)
   c.save()
   c.translate(247,0)
