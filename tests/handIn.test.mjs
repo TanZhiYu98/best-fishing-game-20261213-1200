@@ -39,7 +39,7 @@ test('static references resolve inside the game tree', () => {
 })
 test('hand_in_runs_twice_identically', () => {
   const shots=JSON.parse(read('shots.json')).filter(item=>item.ship).map(item=>item.name)
-  assert.equal(shots.length,3)
+  assert.equal(shots.length,4)
   assert.deepEqual(readdirSync('screenshots').sort(),shots)
   for (const name of shots) {
     const data=readFileSync('screenshots/'+name)
