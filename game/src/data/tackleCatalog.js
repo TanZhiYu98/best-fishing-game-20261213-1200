@@ -17,13 +17,15 @@ export const CREELS = {
   creel10:{ name:'Deep Creel', price:60, capacity:10 }
 }
 export const BAITS = {
-  worm:{ name:'Garden Worm', price:0, castMul:1, biteMul:()=>1, weights:{} },
-  dough:{ name:'Dough Pellets', price:10, pack:5, castMul:1, biteMul:()=>1.2,
-    weights:{ carp:2.5, perchlet:1.5, pike:.5, trout:.5, sturgeon:.5 } },
-  spinner:{ name:'Silver Spinner', price:70, castMul:1.15, biteMul:()=>.9,
-    weights:{ pike:2.5, trout:2, darter:1.5, perchlet:.4, carp:.2 } },
-  grub:{ name:'Glow Grubs', price:20, pack:5, castMul:1, biteMul:slot=>slot==='night'?1.4:.9,
-    weights:{ eel:2.5, sturgeon:2 } }
+  worm:{ name:'Garden Worm', price:0, castMul:1, biteMul:()=>1,
+    weights:{ trout:1.2, darter:.95, pike:.7, eel:.7 } },
+  dough:{ name:'Dough Pellets', price:5, pack:5, castMul:1, biteMul:()=>1.56,
+    weights:{ carp:2.5, perchlet:1.95, pike:.65, trout:.35, sturgeon:.65, darter:.7, eel:.7 } },
+  spinner:{ name:'Silver Spinner', price:70, castMul:1.15,
+    biteMul:slot=>slot==='dawn'||slot==='dusk'?1.17:.63,
+    weights:{ pike:3.25, trout:1.5, darter:1.05, perchlet:.28, carp:.14 } },
+  grub:{ name:'Glow Grubs', price:10, pack:5, castMul:1, biteMul:slot=>slot==='night'?1.8:1.1,
+    weights:{ eel:3.25, sturgeon:2 } }
 }
 export const CATALOG = { rod:RODS, reel:REELS, line:LINES, creel:CREELS, bait:BAITS }
 export const SHOP_ORDER = ['ash','heron','brass','braid','creel10','grub','spinner','dough']

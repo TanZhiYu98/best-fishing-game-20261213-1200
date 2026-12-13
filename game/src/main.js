@@ -4,6 +4,7 @@ import { createSeason } from './sim/seasonState.js'
 import { createRenderer } from './render/sceneRenderer.js'
 import { createInput } from './input/keyboardMouse.js'
 import { createSounds } from './audio/soundCues.js'
+import { stageScene } from './shots/stageScenes.js'
 import { describeState } from './debug/describeState.js'
 import { createLoop } from './core/fixedStepLoop.js'
 import { SPECIES } from './data/fishSpecies.js'
@@ -20,7 +21,7 @@ function nextSeed() {
     return n
   } catch { return 7 }
 }
-const state=createSeason(nextSeed())
+const state=shot?stageScene(shot,nextSeed()):createSeason(nextSeed())
 const renderer=createRenderer(canvas)
 const sounds=createSounds(params.get('mute')==='1')
 const announce=message=>{document.querySelector('#status').textContent=message}

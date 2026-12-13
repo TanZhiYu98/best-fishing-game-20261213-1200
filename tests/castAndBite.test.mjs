@@ -31,7 +31,7 @@ test('modal_species_by_spot', () => {
   const modal = spot => Object.entries(speciesShares(spot,'near','day',BAITS.worm)).sort((a,b)=>b[1]-a[1])[0][0]
   assert.equal(modal(SPOTS.reedbed),'perchlet')
   assert.equal(modal(SPOTS.pilings),'darter')
-  assert.notEqual(modal(SPOTS.channel),'perchlet')
+  assert.equal(modal(SPOTS.channel),'trout')
 })
 test('fish_identity_fixed_at_landing', () => {
   const s = fixture()
@@ -39,7 +39,7 @@ test('fish_identity_fixed_at_landing', () => {
   assert.equal(rollFish(s,'far').catchId,2)
 })
 test('price_and_weight_formula', () => {
-  assert.equal(priceOf('pike',78),Math.round(22 * (78/72.5)**1.3))
+  assert.equal(priceOf('pike',78),Math.round(28 * (78/72.5)**1.3))
   assert.equal(weightOf('pike',78),3.8)
 })
 test('nibbles_precede_bite_and_window_matches_rod', () => {
