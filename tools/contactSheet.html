@@ -1,0 +1,28 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Lanternmere local sheet</title>
+<canvas width="768" height="480"></canvas>
+<pre id="capture-data" hidden></pre>
+<img hidden src="1-fight.jpg" alt="">
+<img hidden src="2-chart.jpg" alt="">
+<img hidden src="3-ledger.jpg" alt="">
+<img hidden src="4-journal.jpg" alt="">
+<script>
+window.addEventListener('load',()=>{
+  const count=Number(new URLSearchParams(location.search).get('count'))
+  const canvas=document.querySelector('canvas')
+  const cell=Math.floor((768-8*(count-2))/(count-1))
+  const row=Math.round(cell*9/16)
+  canvas.height=488+row
+  const c=canvas.getContext('2d')
+  c.fillStyle='#151515'
+  c.fillRect(0,0,768,canvas.height)
+  c.imageSmoothingQuality='high'
+  for(let i=0;i<count;i++) {
+    const img=document.images[i]
+    if(i===0) c.drawImage(img,0,24,768,432)
+    else c.drawImage(img,(i-1)*(cell+8),488,cell,row)
+  }
+  document.querySelector('pre').textContent=canvas.toDataURL('image/jpeg',.94)
+})
+</script>
