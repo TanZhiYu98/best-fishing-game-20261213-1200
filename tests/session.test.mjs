@@ -100,3 +100,65 @@ test('clock_rate', () => {
   assert.equal(s.clockMin,1380)
   assert.equal(s.mode,'ledger')
 })
+test('bait is charged on splashdown and the last pack falls back to worms', () => {
+  const s=createSeason(91)
+  s.baitStock.dough=1
+  tick(s,'confirm')
+  tick(s,{bait:'dough'})
+  tick(s,'confirm')
+  for (const mode of ['charging','flying','waiting']) {
+    tick(s,'strike',true)
+    until(s,mode)
+    if (mode==='waiting') {
+      assert.equal(s.cast.bait,'dough')
+      assert.equal(s.gear.bait,'worm')
+      assert.equal(s.baitStock.dough,0)
+    }
+    tick(s,'cancel')
+    assert.equal(s.baitStock.dough,mode==='waiting'?0:1)
+  }
+})
+test('journal freezes active time and movement between banks costs forty minutes', () => {
+  const s=createSeason(8)
+  tick(s,'confirm')
+  tick(s,{spot:'pilings'})
+  tick(s,'confirm')
+  assert.ok(Math.abs(s.clockMin-340.075)<1e-8)
+  const start=s.simTime
+  tick(s,'journal')
+  for (let i=0;i<300;i++) tick(s,'strike')
+  assert.ok(s.journalOpen)
+  assert.equal(s.simTime,start)
+  tick(s,'journal')
+  assert.equal(s.mode,'aiming')
+})
+test('timeouts and premature strikes clear the fish and never pay', () => {
+  for (const mode of ['waiting','biteWindow']) {
+    const s=cast(mode)
+    if (mode==='waiting') tick(s,'strike')
+    until(s,'escaped')
+    assert.equal(s.pendingFish,null)
+    assert.equal(s.dayStats.lost,1)
+    until(s,'aiming')
+    assert.equal(s.creel.length,0)
+  }
+})
+test('a seven-day season can be finished and replayed from the keyboard', () => {
+  const s=createSeason(3)
+  tick(s,'confirm')
+  for (let day=1;day<=7;day++) {
+    assert.equal(s.day,day)
+    for (let slot=0;slot<4;slot++) tick(s,'waitSlot')
+    assert.equal(s.ledger.length,day)
+    if (day===7) break
+    assert.equal(s.mode,'ledger')
+    tick(s,'confirm')
+    assert.equal(s.mode,'shop')
+    tick(s,'confirm')
+  }
+  assert.equal(s.mode,'seasonEnd')
+  tick(s,'confirm')
+  assert.equal(s.mode,'title')
+  assert.equal(s.ledger.length,0)
+  assert.equal(s.day,1)
+})

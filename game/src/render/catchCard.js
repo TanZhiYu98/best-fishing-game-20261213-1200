@@ -9,12 +9,14 @@ export function drawCatchCard(c,s,hits) {
   const {speciesId:id,lengthCm:cm}=s.pendingFish
   const full=isFull(s), best=cm>s.journal[id].bestLen
   box(c,256,85,956,214,k.paper,12,k.navy,4)
-  drawFish(c,id,289,191,303)
+  const tall=SPECIES[id].ratio>.35
+  drawFish(c,id,tall?309:289,201,tall?263:303)
   label(c,SPECIES[id].name,620,124,36,k.ink,'left',700,'display',full?530:380)
   if (best) label(c,'New best!',1182,164,23,k.red,'right')
   label(c,cm+' cm · '+weightOf(id,cm)+' kg',620,164,24)
   const trade=full?'   ·   Swap out '+smallest(s).price+' marks':''
   label(c,'Worth '+priceOf(id,cm)+' marks'+trade,620,199,25,k.teal)
   button(c,hits,full?'swap':'keep',full?'Swap for smallest  S':'Keep  K',620,229,286,50,'primary')
-  button(c,hits,'release','Release  R   +1 favour',918,229,269,50)
+  const release=s.favour[s.spotId]===3?'Release  R   Max favour':'Release  R   +1 favour'
+  button(c,hits,'release',release,918,229,269,50)
 }

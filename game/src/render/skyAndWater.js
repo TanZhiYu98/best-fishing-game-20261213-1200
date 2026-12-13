@@ -151,28 +151,34 @@ function landscape(slot) {
     const y=rng.range(318,720), width=rng.range(7,104)*(y-230)/450
     oval(c,rng.range(0,1280),y,width, rng.range(.4,2.9),i%2?'#07294629':'#a9e1ce30')
   }
+  reflections(c,slot,0,false)
   cache.set(slot,surface)
   return surface
 }
 export function drawSky(c,s) {
   c.drawImage(landscape(timeSlotAt(s.clockMin)),0,0)
 }
-export function drawWater(c,s) {
-  const rng=createRandom(61), t=s.simTime
-  const night=timeSlotAt(s.clockMin)==='night'
-  for(let i=0;i<330;i++) {
+// Keep the long light streak on the cached lake. Only its highlights move.
+function reflections(c,slot,t,moving) {
+  const rng=createRandom(moving?62:61)
+  const night=slot==='night'
+  const count=moving?36:300
+  for(let i=0;i<count;i++) {
     const depth=rng.next(), y=320+385*depth
-    let x=i<228?903:1096
+    let x=i<count*.7?903:1096
     const width=1+depth*3, speed=Math.sin(2.2*t+i)
-    x+=(rng.next()+rng.next()-1)*width*(i<228?50:10)
+    x+=(rng.next()+rng.next()-1)*width*(i<count*.7?50:10)
     c.globalAlpha=(.82-.54*depth)*(.79+.21*speed)
     oval(c,x+speed*6,y+speed,width*rng.range(1,13),rng.range(.4,2.3),night?'#d4f1ff':i%3?'#ffcf68':'#fffcca')
   }
   c.globalAlpha=1
-  for(let i=0;i<115;i++) {
+  for(let i=0;i<(moving?16:99);i++) {
     const y=rng.range(335,710), x=rng.range(250,1280)
     oval(c,x+Math.sin(i+t)*15,y+Math.cos(i+t)*2,rng.range(4,35),1.2,'#c1e9d456')
   }
+}
+export function drawWater(c,s) {
+  reflections(c,timeSlotAt(s.clockMin),s.simTime,true)
   if(s.spotId==='pilings') for (const x of [955,1040,1136,1225]) {
     const y=372+(x-955)*.2
     box(c,x,y-68,22,70,'#382d32',4)

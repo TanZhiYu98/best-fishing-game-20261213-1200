@@ -13,7 +13,8 @@ export function drawJournal(c,s,hits) {
     const x=53+i%4*298, y=148+Math.floor(i/4)*253
     box(c,x,y,278,226,count?'#fff5d7':'#c6c7ad',10,'#9d885d',2)
     const draw=count?drawFish:drawSilhouette
-    draw(c,id,x+23,y+74,232)
+    const tall=SPECIES[id].ratio>.35
+    draw(c,id,x+(tall?36:23),y+82,tall?206:232)
     label(c,count?SPECIES[id].name:'Not yet caught',x+139,y+155,26,k.teal,'center',700,'display',255)
     if(count) label(c,count+' landed · Best '+bestLen+' cm',x+139,y+194,22,k.ink,'center',600,'ui',254)
   })

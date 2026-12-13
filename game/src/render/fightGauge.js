@@ -4,12 +4,13 @@ import { ribbon } from './hudBar.js'
 import { weightOf } from '../sim/fishRoll.js'
 
 const advice = { run:"It's running, ease off", thrash:'Thrashing! Hold steady', tire:"It's tiring, reel in" }
+const nextMove = { run:'Run coming', thrash:'Thrash coming', tire:'Get ready to reel' }
 export function drawCueBanner(c,s) {
   const { phase,cue }=s.fight
   ribbon(c,advice[phase],591,111,466,phase==='tire'?k.calm:k.gold)
   if(cue && cue!==phase) {
-    box(c,489,142,204,42,k.navy,6)
-    label(c,'Next · '+cue,591,163,23,k.ivory,'center')
+    box(c,471,143,240,42,k.navy,6)
+    label(c,nextMove[cue],591,164,23,cue==='tire'?k.calm:k.ivory,'center',700)
   }
 }
 function arc(c,start,end,ink) {

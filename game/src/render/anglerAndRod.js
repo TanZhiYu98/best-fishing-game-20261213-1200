@@ -3,7 +3,19 @@ import { createRandom } from '../core/seededRandom.js'
 import { path, box, oval, COLORS, gradient } from './palette.js'
 import { pine } from './skyAndWater.js'
 
+let ledge
 function bank(c) {
+  if (!ledge) {
+    ledge=document.createElement('canvas')
+    ledge.width=350
+    ledge.height=720
+    const rock=ledge.getContext('2d')
+    rock.lineJoin=rock.lineCap='round'
+    paintLedge(rock)
+  }
+  c.drawImage(ledge,0,0)
+}
+function paintLedge(c) {
   const rng=createRandom(324)
   pine(c,33,262,247,'#1a3041',rng)
   pine(c,85,280,150,'#253d44',rng)
@@ -72,17 +84,36 @@ export function drawLine(c,tip,end,tension) {
   const line=new Path2D()
   line.moveTo(tip.x,tip.y)
   line.quadraticCurveTo((end.x+tip.x)/2,(end.y+tip.y)/2+sag,end.x,end.y)
-  const hue=tension>.9?COLORS.snap:tension>=.6?COLORS.gold:'#dce6e0'
+  const hue=tension>=.9?COLORS.snap:tension>=.6?COLORS.gold:'#dce6e0'
   path(c,line,null,'#182339cc',5)
   path(c,line,null,hue,2.7)
 }
 
+const reedBanks=new Map()
 export function drawReeds(c,s) {
+  const near=s.spotId==='reedbed'
+  if (!reedBanks.has(near)) {
+    const clump=document.createElement('canvas')
+    clump.width=532
+    clump.height=260
+    const blades=clump.getContext('2d')
+    blades.translate(-780,-480)
+    blades.lineJoin=blades.lineCap='round'
+    paintReeds(blades,near)
+    reedBanks.set(near,clump)
+  }
+  c.save()
+  c.translate(1160,720)
+  c.rotate(.017*Math.sin(s.simTime))
+  c.drawImage(reedBanks.get(near),-380,-240)
+  c.restore()
+}
+function paintReeds(c,near) {
   const rng=createRandom(949)
   for (let i=0;i<55;i++) {
-    const x=rng.range(s.spotId==='reedbed'?912:1080,1310)
+    const x=rng.range(near?912:1080,1310)
     const h=rng.range(32,155)*(x/1260)**4
-    const sway=Math.sin(s.simTime+i)*4
+    const sway=Math.sin(i)*4
     c.save()
     c.translate(x,733)
     c.rotate((x-1230)*.002+rng.range(-.27,.3))

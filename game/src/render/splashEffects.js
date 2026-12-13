@@ -17,12 +17,18 @@ export function drawSpray(c,x,y,t,size,seed) {
   c.save()
   c.translate(x,y)
   c.scale(size,size)
+  const drops=[new Path2D(),new Path2D()]
   for(let i=0;i<57;i++) {
     const u=(t+rng.next())%1
-    const travel=rng.range(-188,188), h=rng.range(8,124)
-    const px=travel*u, py=-4*h*u*(1-u)
-    oval(c,px,py,1.2+rng.next()*2,2+rng.next()*4,i%2?'#eefcf4':'#90dfde',null,0,travel*.005)
+    const travel=rng.range(-188,188), peak=rng.range(8,124)
+    const px=travel*u, py=-4*peak*u*(1-u)
+    const row=drops[i%2]
+    const w=1.2+rng.next()*2,h=2+rng.next()*4,a=travel*.005
+    row.moveTo(px+w*Math.cos(a),py+w*Math.sin(a))
+    row.ellipse(px,py,w,h,a,0,Math.PI*2)
   }
+  path(c,drops[0],'#90dfde')
+  path(c,drops[1],'#eefcf4')
   for(const side of [-1,1]) {
     c.save()
     c.scale(side,.92+Math.sin(t*6.28)*.1)
@@ -40,7 +46,7 @@ export function drawEffects(c,s) {
     c.save()
     c.globalAlpha=1-u
     drawRings(c,x,y,u,effect.type==='nibble'?48:130)
-    if (effect.type!=='nibble') drawSpray(c,x,y,u,effect.type==='bite'?.53:.32,effect.seed)
+    if (effect.type!=='nibble') drawSpray(c,x,y,u,effect.type==='bite' ? .53 : .32,effect.seed)
     c.restore()
   }
 }

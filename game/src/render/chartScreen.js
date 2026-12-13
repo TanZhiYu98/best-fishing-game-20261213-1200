@@ -52,8 +52,9 @@ function forecast(c,s,hits,id,x,y,mx,my) {
   const active=s.selected===id
   const ink=active?k.ivory:k.ink
   const end=x<500?x+392:x
-  path(c,'M'+end+' '+(y+79)+'L'+mx+' '+my,null,k.ink,6)
-  path(c,'M'+end+' '+(y+79)+'L'+mx+' '+my,null,k.gold,3)
+  const leader='M'+end+' '+(y+79)+'L'+mx+' '+my
+  path(c,leader,null,k.ink,6)
+  path(c,leader,null,k.gold,3)
   oval(c,mx,my,24,24,active?k.gold:k.ivory,k.navy,4)
   label(c,Object.keys(SPOTS).indexOf(id)+1,mx,my,26,k.navy,'center',800)
   box(c,x,y,392,198,active?k.teal:'#f9efd2',11,active?k.gold:'#917450',active?5:2)
@@ -62,8 +63,8 @@ function forecast(c,s,hits,id,x,y,mx,my) {
   const ids=Object.keys(shares).sort((a,b)=>shares[b]-shares[a])
   for (let i=0;i<ids.length;i++) {
     const fx=x+18+i*91
-    drawFish(c,ids[i],fx,y+114,77)
-    label(c,Math.round(100*shares[ids[i]])+'%',fx+37,y+143,22,ink,'center')
+    drawFish(c,ids[i],fx+2,y+114,72)
+    label(c,Math.round(100*shares[ids[i]])+'%',fx+37,y+146,22,ink,'center')
   }
   const far=spot.far?'Far water from '+spot.farStart+' m':'Shallows'
   label(c,far+' · Reach '+Number(metres.toFixed(1))+' m',x+18,y+176,22,ink,'left',550,'ui',356)

@@ -17,14 +17,14 @@ export function createSounds(muted) {
     const spray=event==='splash'
     if (!spray && !pitch[event]) return
     const source=spray?audio.createBufferSource():audio.createOscillator()
-    const now=audio.currentTime, end=now+(event==='tick'?.038:.25)
+    const now=audio.currentTime, end=now+(event==='tick' ? .038 : .25)
     if(spray) source.buffer=water
     else {
       source.frequency.value=pitch[event]
       source.frequency.exponentialRampToValueAtTime(pitch[event]*(event==='coin'?1.5:.65),end)
     }
     const gain=audio.createGain()
-    gain.gain.setValueAtTime(event==='bite'?.14:.045,now)
+    gain.gain.setValueAtTime(event==='bite' ? .14 : .045,now)
     gain.gain.exponentialRampToValueAtTime(.0001,end)
     source.connect(gain).connect(audio.destination)
     source.start(now)

@@ -7,7 +7,7 @@ import { sellCreel } from './creelLedger.js'
 
 /** @typedef {{catchId:number, speciesId:string, lengthCm:number}} PendingFish
  * @typedef {PendingFish & {price:number, weightKg:number}} Catch
- * @typedef {{charge:number,power:number,distance:number,flightT:number}} Cast
+ * @typedef {{charge:number,power:number,distance:number,flightT:number,bait?:string}} Cast
  * @typedef {{rod:string,reel:string,line:string,creel:string,bait:string}} Gear
  * @typedef {{seed:number, rng:ReturnType<typeof createRandom>, gear:Gear, day:number,
  * clockMin:number, simTime:number, spotId:string, mode:string, paused:boolean,

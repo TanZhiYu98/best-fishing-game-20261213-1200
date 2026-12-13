@@ -8,6 +8,20 @@ import { reach } from '../sim/castControl.js'
 import { COLORS as k, box, label, cap, oval, path, button } from './palette.js'
 import { drawFish } from './fishSprites.js'
 
+const icons=new Map()
+function creelIcon(c,id,x,width) {
+  const key=id+width
+  if(!icons.has(key)) {
+    const icon=document.createElement('canvas')
+    icon.width=width+2
+    icon.height=24
+    const ink=icon.getContext('2d')
+    ink.lineCap='round'
+    drawFish(ink,id,1,12,width)
+    icons.set(key,icon)
+  }
+  c.drawImage(icons.get(key),x,33)
+}
 export function drawHudBar(c,s) {
   box(c,0,0,1280,64,k.hud)
   box(c,0,62,1280,2,'#dbb665')
@@ -30,7 +44,7 @@ export function drawHudBar(c,s) {
   const cell=capacity>6?20:33
   for(let i=0;i<capacity;i++) {
     const x=686+(i-capacity/2)*cell
-    if(s.creel[i]) drawFish(c,s.creel[i].speciesId,x+1,45,cell-2)
+    if(s.creel[i]) creelIcon(c,s.creel[i].speciesId,x,cell-2)
     else oval(c,x+cell/2,45,cell*.39,5,null,'#91a7ad',1.5)
   }
   label(c,'Today '+creelValue(s)+' marks',936,31,30,k.gold,'center',800,'ui',238)
@@ -39,12 +53,13 @@ export function drawHudBar(c,s) {
 export function drawCastPanel(c,s,hits) {
   box(c,11,336,229,366,k.navy,14,'#d1b374',2)
   const rig=s.gear
-  const bait=BAITS[rig.bait]
+  const bait=BAITS[s.cast.bait ?? rig.bait]
   const casting=s.mode==='charging', ready=s.mode==='aiming'
   const name=casting?'Let go to cast':ready?'Hold to cast':s.mode==='biteWindow'?'Strike now!':s.mode==='flying'?'Casting…':s.mode==='escaped'?'Missed':'Watch the float'
   label(c,name,125,376,29,k.gold,'center',700,'display',207)
   label(c,RODS[rig.rod].name,125,421,23,k.ivory,'center')
-  label(c,bait.name+(bait.pack?' ×'+s.baitStock[rig.bait]:''),125,455,22,k.ivory,'center',500,'ui',205)
+  const stock=bait.pack && !s.cast.bait?' ×'+s.baitStock[rig.bait]:''
+  label(c,bait.name+stock,125,455,22,k.ivory,'center',500,'ui',205)
   const metres=s.cast.distance || s.cast.power*reach(rig)
   label(c,ready?'Reach '+reach(rig).toFixed(1)+' m':metres.toFixed(1)+' m',125,503,28,k.calm,'center')
   box(c,28,532,194,10,'#435670',5)

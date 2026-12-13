@@ -50,13 +50,9 @@ function eel(c,shade) {
   }
   oval(c,16,-4,4,4,'#f2c846',edge,2)
 }
-function profile(c,id,shade,pose) {
-  const sp=SPECIES[id], pike=id==='pike', deep=id==='sturgeon'
-  c.lineJoin='round'
-  if (id==='eel') return eel(c,shade)
-  const finColor=shade?edge:id==='darter'||deep?'#557685':id==='trout'?'#c0874c':'#dc7630'
-  const h=sp.ratio*300
-  const tailTip=deep?-62:-Math.min(46,20+h*.26)
+function tail(c,id,pose,finColor) {
+  const deep=id==='sturgeon'
+  const tailTip=deep?-62:-Math.min(46,20+SPECIES[id].ratio*78)
   c.save()
   c.translate(247,0)
   c.rotate(pose)
@@ -64,6 +60,10 @@ function profile(c,id,shade,pose) {
   fin(c,'M-8 -7Q20 -13 53 '+tailTip+'Q48 -12 '+fork+' 0Q50 18 51 35Q21 16 -9 8Z',finColor,
     'M1 -5L42 -25M3 -1L36 -12M3 6L41 24M3 3L34 12')
   c.restore()
+}
+function profile(c,id,shade,finColor) {
+  const sp=SPECIES[id], pike=id==='pike', deep=id==='sturgeon'
+  const h=sp.ratio*300
   c.save()
   c.scale(1,h/60)
   const dorsal=pike||deep?'M179 -19Q201 -50 225 -46L235 -10Z':
@@ -102,12 +102,37 @@ function profile(c,id,shade,pose) {
   oval(c,eye-1,-h*.136,5,5,'#0b1720')
   oval(c,eye-3,-h*.136-2,1.9,1.9,'#fffffb')
 }
+
+// Cache the stationary scale work at double resolution; the tail hinges independently.
+const plates=new Map()
+function bodyPlate(id,shadow,finColor) {
+  const key=id+(shadow?'-shade':'')
+  if(!plates.has(key)) {
+    const canvas=document.createElement('canvas')
+    canvas.width=540
+    canvas.height=416
+    const ink=canvas.getContext('2d')
+    ink.scale(2,2)
+    ink.translate(5,117)
+    ink.lineJoin=ink.lineCap='round'
+    profile(ink,id,shadow,finColor)
+    plates.set(key,canvas)
+  }
+  return plates.get(key)
+}
 export function drawFish(c,id,x,y,length,angle=0,pose=0,shadow=false) {
   c.save()
   c.translate(x,y)
   c.rotate(angle)
   c.scale(length/300,length/300)
-  profile(c,id,shadow,pose)
+  c.lineJoin='round'
+  const finColor=shadow?edge:id==='darter'||id==='sturgeon'?'#557685':id==='trout'?'#c0874c':'#dc7630'
+  if (id==='eel') eel(c,shadow)
+  else {
+    tail(c,id,pose,finColor)
+    if (length>=128 && angle!==0) c.drawImage(bodyPlate(id,shadow,finColor),-5,-117,270,208)
+    else profile(c,id,shadow,finColor)
+  }
   c.restore()
 }
 export function drawSilhouette(c,id,x,y,length,angle=0) {

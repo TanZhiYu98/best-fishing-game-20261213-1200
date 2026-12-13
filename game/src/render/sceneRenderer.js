@@ -22,7 +22,9 @@ function castFloat(c,s,tip,x,y) {
     const fish=s.pendingFish
     c.save()
     c.globalAlpha=.4
-    drawSilhouette(c,fish.speciesId,x+(dunk?0:b.remaining*90),y+26,70+fish.lengthCm*1.15,.08)
+    c.translate(x,y+26)
+    if (x>950) c.scale(-1,1)
+    drawSilhouette(c,fish.speciesId,dunk?0:b.remaining*90,0,70+fish.lengthCm*1.15,.08)
     c.restore()
   }
   drawLine(c,tip,{x,y:y-19},dunk?.9:.12)
@@ -39,25 +41,28 @@ function hooked(c,s,tip,x,y) {
   const length=Math.min(375,128+cm*2.86)
   const jump=thrash?(id==='trout'?169:114):0
   const mouth={ x, y:y-jump+(thrash?pulse*9:28) }
-  const angle=(thrash?.51:.09)+pulse*(thrash?.056:.012)
+  const angle=(thrash ? .51 : .09)+pulse*(thrash ? .056 : .012)
   const flip=x+length*.91>1276
   const center=x+(flip?-1:1)*length*.46
   oval(c,center,y+38,length*.54,21,'#092e367c')
   drawRings(c,center,y+10,f.t*.85,length*.75)
   if (thrash) drawSpray(c,center,y-16,f.phaseTime,.98,f.fish.catchId)
-  c.save()
-  c.translate(x,mouth.y)
-  if(flip) c.scale(-1,1)
-  if (!thrash) c.globalAlpha=.85
-  drawFish(c,id,0,0,length,angle,pulse*.11)
-  c.restore()
-  c.save()
-  c.beginPath()
-  c.rect(250,y,1030,720-y)
-  c.clip()
-  c.globalAlpha=.45
-  drawSilhouette(c,id,x,mouth.y,flip?-length:length,angle)
-  c.restore()
+  // Use the same reflection and tail pose on both sides of the waterline.
+  for(const submerged of [false,true]) {
+    c.save()
+    if (submerged) {
+      c.beginPath()
+      c.rect(250,y,1030,720-y)
+      c.clip()
+    }
+    c.translate(x,mouth.y)
+    if(flip) c.scale(-1,1)
+    c.globalAlpha=submerged ? .45 : thrash ? 1 : .85
+    const roll=thrash && id==='eel' ? Math.cos(f.phaseTime*8) : 1
+    c.scale(1,roll)
+    drawFish(c,id,0,0,length,angle,pulse*.11,submerged)
+    c.restore()
+  }
   if (thrash) drawSpray(c,center+(flip?-83:83),y+13,f.phaseTime,.7,46)
   drawLine(c,tip,mouth,f.tension)
   oval(c,x-3,mouth.y,7,7,null,k.ivory,3)
@@ -107,7 +112,7 @@ export function createRenderer(canvas) {
     else if(s.mode==='chart') drawChart(c,s,hits)
     else if(s.mode==='ledger' || s.mode==='shop') drawLedger(c,s,hits)
     else shore(c,s,hits,reduced)
-    if(s.toast && !s.bite?.phase?.includes('bite') && !s.fight && !s.landing && !s.journalOpen) {
+    if(s.toast && s.mode!=='biteWindow' && !s.fight && !s.landing && !s.journalOpen) {
       ribbon(c,s.toast.text,640,115,646)
     }
     if (s.paused) {

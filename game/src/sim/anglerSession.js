@@ -37,6 +37,7 @@ function tickCast(s, dt, held, events) {
       s.cast.power = castPower(s.cast.charge)
     } else {
       s.cast.distance = castDistance(s.cast.power, s.gear, s.rng)
+      s.cast.bait = s.gear.bait
       s.mode = 'flying'
     }
   } else if (s.mode==='flying') {
