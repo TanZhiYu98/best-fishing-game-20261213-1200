@@ -1,0 +1,6 @@
+[
+  {"name":"1-fight.jpg", "query":"?shot=fight&seed=7", "ship":true},
+  {"name":"2-chart.jpg", "query":"?shot=chart&seed=7", "ship":true},
+  {"name":"3-ledger.jpg", "query":"?shot=ledger&seed=7", "ship":true},
+  {"name":"4-journal.jpg", "query":"?shot=journal&seed=7", "ship":false}
+]
